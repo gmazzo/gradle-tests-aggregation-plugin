@@ -35,7 +35,7 @@ aggregatedTestCoverageReport/:demo-project:login,com.example.login,LoginViewMode
 aggregatedTestCoverageReport/:demo-project:login,com.example.login,LoginViewModelFactory,23,0,2,0,6,0,3,0,2,0
 aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,LoginDataSource,13,20,0,0,3,4,1,2,1,2
 aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,LoginRepository,52,0,4,0,15,0,9,0,7,0
-aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,Result,18,0,2,0,3,0,2,0,1,0
+aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,Result,26,0,4,0,3,0,3,0,1,0
 aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,Result.Error,10,0,0,0,1,0,2,0,2,0
 aggregatedTestCoverageReport/:demo-project:login,com.example.login.data,Result.Success,0,10,0,0,0,1,0,2,0,2
 aggregatedTestCoverageReport/:demo-project:login,com.example.login.data.model,LoggedInUser,3,12,0,0,0,3,1,2,1,2
