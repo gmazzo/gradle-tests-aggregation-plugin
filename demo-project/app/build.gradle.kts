@@ -15,10 +15,7 @@ android {
     namespace = "com.example.myapplication"
     buildFeatures.viewBinding = true
 
-    compileSdk = libs.versions.android.compileSDK.get().toInt()
     defaultConfig {
-        minSdk = libs.versions.android.minSDK.get().toInt()
-
         versionCode = 1
         versionName = "1.0"
 
