@@ -8,12 +8,6 @@ java.toolchain.languageVersion.set(JavaLanguageVersion.of(libs.versions.java.get
 
 android {
     namespace = "com.example.app.test"
-
-    compileSdk = libs.versions.android.compileSDK.get().toInt()
-    defaultConfig {
-        minSdk = libs.versions.android.minSDK.get().toInt()
-    }
-
     targetProjectPath = projects.demoProject.app.path
 
     defaultConfig {

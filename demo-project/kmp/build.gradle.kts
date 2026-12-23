@@ -13,10 +13,6 @@ java.toolchain.languageVersion.set(JavaLanguageVersion.of(libs.versions.java.get
 kotlin {
     android {
         namespace = "com.example.login"
-
-        compileSdk = libs.versions.android.compileSDK.get().toInt()
-        minSdk = libs.versions.android.minSDK.get().toInt()
-
         withHostTest { enableCoverage = true }
         withDeviceTest { enableCoverage = true }
         aggregateTests = true
