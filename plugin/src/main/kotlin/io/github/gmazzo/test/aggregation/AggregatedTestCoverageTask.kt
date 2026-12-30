@@ -1,5 +1,6 @@
 package io.github.gmazzo.test.aggregation
 
+import groovy.xml.MarkupBuilder
 import io.github.gmazzo.test.aggregation.TestAggregationCoverageReport.Content
 import io.github.gmazzo.test.aggregation.TestAggregationCoverageReport.Variant
 import java.io.File
@@ -34,16 +35,16 @@ import org.gradle.kotlin.dsl.GroovyBuilderScope
 import org.gradle.kotlin.dsl.newInstance
 import org.gradle.kotlin.dsl.setProperty
 import org.gradle.kotlin.dsl.withGroovyBuilder
-import org.gradle.workers.WorkerExecutor
+import org.gradle.process.ExecOperations
 
 @CacheableTask
 public abstract class AggregatedTestCoverageTask : DefaultTask() {
 
     @get:Inject
-    protected abstract val objects: ObjectFactory
+    internal abstract val objects: ObjectFactory
 
     @get:Inject
-    protected abstract val workerExecutor: WorkerExecutor
+    internal abstract val execOperations: ExecOperations
 
     @Transient
     @get:Internal
@@ -53,7 +54,7 @@ public abstract class AggregatedTestCoverageTask : DefaultTask() {
     public abstract val content: Content
 
     @get:Internal
-    protected abstract val isolatedVariants: SetProperty<Variant>
+    internal abstract val isolatedVariants: SetProperty<Variant>
 
     @get:Input
     internal val variantsNames =
@@ -134,33 +135,47 @@ public abstract class AggregatedTestCoverageTask : DefaultTask() {
         val csvFile = csvOutputLocation.asFile.orNull?.apply { deleteRecursively() }
         val variants = isolatedVariants.get()
 
-        ant.withGroovyBuilder {
-            "taskdef"(
-                "name" to "jacocoReport",
-                "classname" to "io.github.gmazzo.test.aggregation.jacoco.GroupingReportTask",
-                "classpath" to jacocoClasspath.asPath
-            )
+        temporaryDir.resolve("build.xml").writer().use { wr ->
+            MarkupBuilder(wr).withGroovyBuilder {
+                "project"("name" to "jacoco") {
+                    "taskdef"(
+                        "name" to "jacocoReport",
+                        "classname" to "io.github.gmazzo.test.aggregation.jacoco.GroupingReportTask",
+                        "classpath" to jacocoClasspath.asPath
+                    )
 
-            "jacocoReport" {
-                "structure"(mapOf("name" to this@AggregatedTestCoverageTask.name)) {
-                    when (variants.size) {
-                        1 -> bindData(variants.single())
-                        else -> for (variant in variants) {
-                            "group"("name" to variant.name) {
-                                bindData(variant)
+                    "jacocoReport" {
+                        "structure"(mapOf("name" to this@AggregatedTestCoverageTask.name)) {
+                            when (variants.size) {
+                                1 -> bindData(variants.single())
+                                else -> for (variant in variants) {
+                                    "group"("name" to variant.name) {
+                                        bindData(variant)
+                                    }
+                                }
                             }
+                        }
+                        if (htmlDir != null) {
+                            "html"(mapOf("destdir" to htmlDir))
+                        }
+                        if (xmlFile != null) {
+                            "xml"(mapOf("destfile" to xmlFile))
+                        }
+                        if (csvFile != null) {
+                            "csv"(mapOf("destfile" to csvFile))
                         }
                     }
                 }
-                if (htmlDir != null) {
-                    "html"(mapOf("destdir" to htmlDir))
-                }
-                if (xmlFile != null) {
-                    "xml"(mapOf("destfile" to xmlFile))
-                }
-                if (csvFile != null) {
-                    "csv"(mapOf("destfile" to csvFile))
-                }
+            }
+        }
+
+        execOperations.javaexec {
+            classpath = jacocoClasspath
+            mainClass.set("org.apache.tools.ant.Main")
+            workingDir = temporaryDir
+
+            if (!logger.isInfoEnabled) {
+                args("-silent", "-quiet")
             }
         }
 
