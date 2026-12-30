@@ -154,8 +154,8 @@ dependencies {
     "kotlinTestImplementation"(plugin(libs.plugins.android))
     "kotlinTestImplementation"(plugin(libs.plugins.kotlin.multiplatform))
 
-    "antGroupingCompileOnly"(libs.ant)
-    "antGroupingCompileOnly"(libs.ant.jacoco)
+    "antGroupingImplementation"(libs.ant)
+    "antGroupingImplementation"(libs.ant.jacoco)
 }
 
 testing.suites.withType<JvmTestSuite> {
